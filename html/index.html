@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SH Crafting</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ==========================================
+         VENDOR UI
+    ========================================== -->
+    <div id="vendor-container" class="ui-container hidden">
+        <div class="vendor-panel glass-panel">
+            <div class="panel-header">
+                <div class="header-icon">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+                <h2>CRAFTING VENDOR</h2>
+                <button class="close-btn" onclick="closeUI()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="vendor-content">
+                <div class="vendor-bench-preview">
+                    <div class="bench-3d-display">
+                        <div class="rotating-bench">
+                            <i class="fa-solid fa-toolbox bench-icon"></i>
+                        </div>
+                    </div>
+                    <h3>Portable Crafting Bench</h3>
+                    <p class="vendor-price">$<span id="bench-price">5000</span></p>
+                </div>
+                <div class="vendor-info">
+                    <div class="info-card">
+                        <i class="fa-solid fa-cube"></i>
+                        <span>Place anywhere in the world</span>
+                    </div>
+                    <div class="info-card">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Pick up and reposition anytime</span>
+                    </div>
+                    <div class="info-card">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Multiple bench types available</span>
+                    </div>
+                </div>
+                <button class="purchase-btn glow-btn" onclick="purchaseBench()">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    PURCHASE BENCH
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         CRAFTING UI
+    ========================================== -->
+    <div id="crafting-container" class="ui-container hidden">
+        <div class="crafting-panel glass-panel">
+            <!-- LEFT SIDEBAR -->
+            <div class="crafting-sidebar">
+                <div class="sidebar-header">
+                    <div class="bench-title">
+                        <i id="bench-type-icon" class="fa-solid fa-hammer"></i>
+                        <h2 id="bench-type-label">Workbench</h2>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="crafting" onclick="switchTab('crafting')">
+                        <i class="fa-solid fa-hammer"></i>
+                        <span>Crafting</span>
+                    </button>
+                    <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">
+                        <i class="fa-solid fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="tab-btn" data-tab="queue" onclick="switchTab('queue')">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Queue</span>
+                        <span class="queue-badge hidden" id="queue-count">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="levels" onclick="switchTab('levels')">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>Levels</span>
+                    </button>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="category-filter" id="category-filter">
+                    <button class="category-btn active" data-category="all" onclick="filterCategory('all')">
+                        <i class="fa-solid fa-border-all"></i>
+                        <span>All</span>
+                    </button>
+                </div>
+
+                <!-- Player Level Bar -->
+                <div class="sidebar-level">
+                    <div class="level-display">
+                        <span class="level-label">LEVEL</span>
+                        <span class="level-number" id="sidebar-level">1</span>
+                    </div>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar" id="sidebar-xp-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="xp-text">
+                        <span id="sidebar-xp">0</span> / <span id="sidebar-xp-needed">100</span> XP
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="crafting-main">
+                <button class="close-btn main-close" onclick="closeUI()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <!-- CRAFTING TAB -->
+                <div class="tab-content active" id="tab-crafting">
+                    <div class="recipes-grid" id="recipes-grid">
+                        <!-- Recipes populated by JS -->
+                    </div>
+                </div>
+
+                <!-- PROFILE TAB -->
+                <div class="tab-content" id="tab-profile">
+                    <div class="profile-container">
+                        <div class="profile-header-card">
+                            <div class="profile-avatar">
+                                <i class="fa-solid fa-user-gear"></i>
+                            </div>
+                            <div class="profile-info">
+                                <h2 id="profile-name">Player Name</h2>
+                                <p class="profile-id">ID: <span id="profile-citizenid">ABC123</span></p>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="profile-level">1</span>
+                                    <span class="stat-label">Level</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fa-solid fa-bolt"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="profile-xp">0</span>
+                                    <span class="stat-label">Current XP</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fa-solid fa-hammer"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="profile-crafted">0</span>
+                                    <span class="stat-label">Items Crafted</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="profile-multiplier">1x</span>
+                                    <span class="stat-label">XP Multiplier</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-level-section">
+                            <h3>Level Progress</h3>
+                            <div class="big-level-bar">
+                                <div class="big-level-fill" id="profile-xp-bar" style="width: 0%">
+                                    <span class="big-level-text" id="profile-xp-text">0%</span>
+                                </div>
+                            </div>
+                            <div class="level-endpoints">
+                                <span>Level <span id="profile-current-lvl">1</span></span>
+                                <span>Level <span id="profile-next-lvl">2</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUEUE TAB -->
+                <div class="tab-content" id="tab-queue">
+                    <div class="queue-container">
+                        <div class="queue-header">
+                            <h3><i class="fa-solid fa-list-check"></i> Crafting Queue</h3>
+                            <span class="queue-slots" id="queue-slots">0 / 5</span>
+                        </div>
+                        <div class="queue-list" id="queue-list">
+                            <div class="queue-empty">
+                                <i class="fa-solid fa-inbox"></i>
+                                <p>No items in queue</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEVELS TAB -->
+                <div class="tab-content" id="tab-levels">
+                    <div class="levels-container">
+                        <div class="levels-header">
+                            <h3><i class="fa-solid fa-trophy"></i> Level Rewards</h3>
+                        </div>
+                        <div class="levels-timeline" id="levels-timeline">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: RECIPE DETAIL / 3D PREVIEW -->
+            <div class="crafting-detail" id="crafting-detail">
+                <div class="detail-placeholder">
+                    <div class="placeholder-icon">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <p>Select a blueprint to begin crafting</p>
+                </div>
+                <div class="detail-content hidden" id="detail-content">
+                    <div class="detail-3d-preview">
+                        <div class="preview-model" id="preview-model">
+                            <div class="model-rotate">
+                                <i class="fa-solid fa-cube model-3d-icon" id="model-icon"></i>
+                            </div>
+                        </div>
+                        <div class="preview-badge" id="preview-category-badge">
+                            <i class="fa-solid fa-tag"></i>
+                            <span id="preview-category">Category</span>
+                        </div>
+                    </div>
+                    <div class="detail-info">
+                        <h2 id="detail-name">Item Name</h2>
+                        <p id="detail-description" class="detail-desc">Description</p>
+
+                        <div class="detail-meta">
+                            <div class="meta-item">
+                                <i class="fa-solid fa-clock"></i>
+                                <span><span id="detail-duration">0</span>s</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>+<span id="detail-xp">0</span> XP</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fa-solid fa-layer-group"></i>
+                                <span>x<span id="detail-amount">1</span></span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>Lvl <span id="detail-level">1</span></span>
+                            </div>
+                        </div>
+
+                        <div class="detail-ingredients">
+                            <h4>Required Materials</h4>
+                            <div class="ingredients-list" id="detail-ingredients">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <button class="craft-btn glow-btn" id="craft-btn" onclick="startCraft()">
+                            <i class="fa-solid fa-hammer"></i>
+                            CRAFT ITEM
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         ADMIN UI
+    ========================================== -->
+    <div id="admin-container" class="ui-container hidden">
+        <div class="admin-panel glass-panel">
+            <div class="admin-header">
+                <div class="admin-title">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h2>ADMIN PANEL</h2>
+                </div>
+                <button class="close-btn" onclick="closeUI()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" data-tab="admin-overview" onclick="switchAdminTab('admin-overview')">
+                    <i class="fa-solid fa-chart-line"></i> Overview
+                </button>
+                <button class="admin-tab-btn" data-tab="admin-players" onclick="switchAdminTab('admin-players')">
+                    <i class="fa-solid fa-users"></i> Players
+                </button>
+                <button class="admin-tab-btn" data-tab="admin-benches" onclick="switchAdminTab('admin-benches')">
+                    <i class="fa-solid fa-toolbox"></i> Benches
+                </button>
+                <button class="admin-tab-btn" data-tab="admin-settings" onclick="switchAdminTab('admin-settings')">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </button>
+                <button class="admin-tab-btn" data-tab="admin-history" onclick="switchAdminTab('admin-history')">
+                    <i class="fa-solid fa-clock-rotate-left"></i> History
+                </button>
+            </div>
+
+            <!-- Admin Content -->
+            <div class="admin-content">
+                <!-- OVERVIEW -->
+                <div class="admin-tab-content active" id="admin-overview">
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon"><i class="fa-solid fa-users"></i></div>
+                            <div class="admin-stat-value" id="admin-total-players">0</div>
+                            <div class="admin-stat-label">Total Players</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon"><i class="fa-solid fa-toolbox"></i></div>
+                            <div class="admin-stat-value" id="admin-total-benches">0</div>
+                            <div class="admin-stat-label">Active Benches</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon"><i class="fa-solid fa-hammer"></i></div>
+                            <div class="admin-stat-value" id="admin-total-crafted">0</div>
+                            <div class="admin-stat-label">Total Crafted</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon"><i class="fa-solid fa-star"></i></div>
+                            <div class="admin-stat-value" id="admin-avg-level">0</div>
+                            <div class="admin-stat-label">Avg Level</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PLAYERS -->
+                <div class="admin-tab-content" id="admin-players">
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Citizen ID</th>
+                                    <th>Level</th>
+                                    <th>XP</th>
+                                    <th>Crafted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-players-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- BENCHES -->
+                <div class="admin-tab-content" id="admin-benches">
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Bench ID</th>
+                                    <th>Type</th>
+                                    <th>Owner</th>
+                                    <th>Location</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-benches-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div class="admin-tab-content" id="admin-settings">
+                    <div class="settings-grid">
+                        <div class="setting-card">
+                            <h4><i class="fa-solid fa-bolt"></i> XP Mode</h4>
+                            <p>Control the XP multiplier for all players</p>
+                            <div class="xp-mode-buttons" id="xp-mode-buttons">
+                                <button class="mode-btn active" data-mode="normal" onclick="setXPMode('normal')">Normal (1x)</button>
+                                <button class="mode-btn" data-mode="double" onclick="setXPMode('double')">Double (2x)</button>
+                                <button class="mode-btn" data-mode="triple" onclick="setXPMode('triple')">Triple (3x)</button>
+                            </div>
+                        </div>
+                        <div class="setting-card">
+                            <h4><i class="fa-solid fa-toggle-on"></i> Crafting Status</h4>
+                            <p>Enable or disable crafting for all players</p>
+                            <div class="toggle-container">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="crafting-toggle" checked onchange="toggleCrafting(this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span id="crafting-status-text">Enabled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY -->
+                <div class="admin-tab-content" id="admin-history">
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Player</th>
+                                    <th>Recipe</th>
+                                    <th>XP Earned</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-history-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRAFTING PROGRESS OVERLAY -->
+    <div id="craft-progress" class="craft-progress hidden">
+        <div class="progress-ring-container">
+            <svg class="progress-ring" viewBox="0 0 120 120">
+                <circle class="progress-ring-bg" cx="60" cy="60" r="54" />
+                <circle class="progress-ring-fill" id="progress-ring-fill" cx="60" cy="60" r="54" />
+            </svg>
+            <div class="progress-text">
+                <span class="progress-percent" id="progress-percent">0%</span>
+            </div>
+        </div>
+        <p class="progress-item-name" id="progress-item-name">Crafting...</p>
+    </div>
+
+    <!-- LEVEL UP OVERLAY -->
+    <div id="levelup-overlay" class="levelup-overlay hidden">
+        <div class="levelup-content">
+            <div class="levelup-glow"></div>
+            <div class="levelup-star">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <h2>LEVEL UP!</h2>
+            <p class="levelup-level">Level <span id="levelup-new-level">2</span></p>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/crafting.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
